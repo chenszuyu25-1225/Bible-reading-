@@ -1,0 +1,243 @@
+01.04 14:25
+Bible
+<!DOCTYPE html><html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>聖經讀經紀錄-榮耀版</title>
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3004/3004416.png">
+  <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/3004/3004416.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root { --main-bg: #fffcf5; --primary: #5c4b37; --accent: #ff8fa3; --card: #ffffff; --gold: #ffd700; }
+    body { font-family: system-ui, sans-serif; margin: 0; background: var(--main-bg); color: #444; padding-bottom: 60px; -webkit-tap-highlight-color: transparent; }
+    header { background: var(--primary); color:white; padding: 20px; text-align:center; position: sticky; top:0; z-index:100; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .container { padding: 16px; max-width: 500px; margin: auto; }
+    .progress-info { font-size: 15px; margin: 10px 0 5px 0; font-weight: bold; }
+    .week-info { font-size: 13px; margin-bottom: 10px; opacity: 0.9; background: rgba(255,255,255,0.2); display: inline-block; padding: 2px 10px; border-radius: 10px; }
+    .progress-bar-bg { background: rgba(255,255,255,0.3); border-radius: 10px; height: 12px; overflow: hidden; margin-bottom: 15px; }
+    .progress-bar-fill { background: var(--gold); height: 100%; transition: width 0.5s ease-out; }
+    .tab-container { display: flex; gap: 8px; margin-bottom: 15px; }
+    .tab-btn { flex: 1; padding: 12px; border: none; border-radius: 12px; background: #e0e0e0; cursor: pointer; font-weight: bold; font-size: 16px; color: #666; }
+    .tab-btn.active { background: var(--primary); color: white; }
+    .book-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .book { background: var(--card); padding:15px; border-radius:15px; box-shadow:0 3px 6px rgba(0,0,0,0.05); cursor:pointer; border-left: 5px solid var(--accent); }
+    .book b { font-size: 16px; display: block; margin-bottom: 4px; }
+    .book-info { font-size: 12px; color: #888; }
+    .chapter { display:inline-block; width:44px; margin:4px; padding:12px 0; text-align:center; border-radius:12px; background:#f0f0f0; cursor:pointer; font-weight: bold; }
+    .chapter.read { color:white !important; background-color: var(--accent) !important; }
+    .history-card { background: white; border-radius: 20px; padding: 20px; margin-top: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+    .history-item { padding: 12px 0; border-bottom: 1px dashed #eee; position: relative; }
+    .history-date { font-weight: bold; color: var(--primary); display: block; margin-bottom: 4px; }
+    .history-summary { font-size: 13px; color: #ff6b81; font-weight: bold; margin-bottom: 4px; display: block; }
+    .history-content { font-size: 14px; color: #555; line-height: 1.6; word-break: break-all; padding-right: 60px; }
+    .delete-day-btn { position: absolute; right: 0; top: 12px; background: #ffeeef; color: #ff6b81; border: 1px solid #ffccd5; padding: 4px 8px; border-radius: 6px; font-size: 11px; cursor: pointer; }
+    .manual-reset-btn { margin-top: 25px; background: none; border: 1px solid #ccc; color: #999; padding: 8px; border-radius: 8px; font-size: 12px; cursor: pointer; width: 100%; }
+    #grand-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10000; justify-content: center; align-items: center; }
+    .grand-content { text-align: center; color: white; animation: bounce 1s infinite alternate; }
+    .box-img { font-size: 80px; margin-bottom: 10px; }
+    .doll-img { font-size: 100px; display: block; }
+    @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-20px); } }
+    #celeb-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); z-index: 9999; justify-content: center; align-items: center; }
+    .modal-content { background: white; padding: 30px; border-radius: 30px; text-align: center; width: 80%; max-width: 320px; }
+    .close-btn { background: var(--primary); color: white; border: none; padding: 14px 20px; border-radius: 50px; cursor: pointer; font-size: 16px; width: 100%; font-weight: bold; margin-top: 20px; }
+    .back-btn { background: var(--primary); color: white; border: none; padding: 15px; border-radius: 15px; width: 100%; font-size: 16px; margin-top: 20px; font-weight: bold; }
+  </style>
+</head>
+<body>
+<header>
+  <h2 style="margin:0"> 聖經讀經紀錄</h2>
+  <div class="progress-info" id="total-percent">全本進度: 0%</div>
+  <div class="week-info" id="week-count">本週進度: 0 章</div>
+  <div class="progress-bar-bg"><div id="main-bar" class="progress-bar-fill"></div></div>
+</header>
+<div class="container">
+  <div id="main-view">
+    <div class="tab-container">
+      <button id="tab-OT" class="tab-btn active" onclick="switchTab('舊約')">舊約聖經</button>
+      <button id="tab-NT" class="tab-btn" onclick="switchTab('新約')">新約聖經</button>
+    </div>
+    <div id="book-list" class="book-grid"></div>
+    <div id="history-section"></div>
+  </div>
+  <div id="chapter-view" style="display:none">
+    <h3 id="current-book-name" style="color:var(--primary);"></h3>
+    <div id="chapter-grid" style="background:white; padding:15px; border-radius:20px;"></div>
+    <button class="back-btn" onclick="closeChapters()">← 完成並返回清單</button>
+  </div>
+</div>
+<div id="celeb-modal">
+  <div class="modal-content">
+    <h2 style="color:#ff6b81"> 讀得好！ </h2>
+    <p id="celeb-verse" style="font-style: italic; color:#555;"></p>
+    <button class="close-btn" onclick="closeModal()">繼續努力</button>
+  </div>
+</div>
+<div id="grand-modal" onclick="closeGrandModal()">
+  <div class="grand-content">
+    <div class="box-img"></div>
+    <div class="doll-img">✨</div>
+    <h1 style="color:var(--gold)">超級大滿貫！</h1>
+    <p style="font-size: 20px;">恭喜您讀完一遍聖經！</p>
+    <p style="font-size: 14px; opacity: 0.8;">(點擊畫面關閉，明天將自動重置新計畫)</p>
+  </div>
+</div>
+<script>
+const BIBLE_DATA = {
+  "舊約": { "創世記":[50,"創"],"出埃及記":[40,"出"],"利未記":[27,"利"],"民數記":[36,"民"],"申命記":[34,"申"],"約書亞記":[24,"書"],"士師記":[21,"士"],"路得記":[4,"得"],"撒母耳記上":[31,"撒上"],"撒母耳記下":[24,"撒下"],"列王紀上":[22,"王上"],"列王紀下":[25,"王下"],"歷代志上":[29,"代上"],"歷代志下":[36,"代下"],"以斯拉記":[10,"斯"],"尼希米記":[13,"尼"],"以斯帖記":[10,"斯"],"約伯記":[42,"伯"],"詩篇":[150,"詩"],"箴言":[31,"箴"],"傳道書":[12,"傳"],"雅歌":[8,"歌"],"以賽亞書":[66,"賽"],"耶利米書":[52,"耶"],"耶利米哀歌":[5,"哀"],"以西結書":[48,"結"],"但以理書":[12,"但"],"何西阿書":[14,"何"],"約珥書":[3,"珥"],"阿摩司書":[9,"摩"],"俄巴底亞書":[1,"俄"],"約拿書":[4,"拿"],"彌迦書":[7,"彌"],"那鴻書":[3,"鴻"],"哈巴谷書":[3,"哈"],"西番雅書":[3,"番"],"哈該書":[2,"該"],"撒迦利亞書":[14,"撒"],"瑪拉基書":[4,"瑪"] },
+  "新約": { "馬太福音":[28,"太"],"馬可福音":[16,"可"],"路加福音":[24,"路"],"約翰福音":[21,"約"],"使徒行傳":[28,"徒"],"羅馬書":[16,"羅"],"哥林多前書":[16,"林前"],"哥林多後書":[13,"林後"],"加拉太書":[6,"加"],"以弗所書":[6,"弗"],"腓立比書":[4,"腓"],"歌羅西書":[4,"歌"],"帖撒羅尼迦前書":[5,"帖前"],"帖撒羅尼迦後書":[3,"帖後"],"提摩太前書":[6,"提前"],"提摩太後書":[4,"提後"],"提多書":[3,"多"],"腓利門書":[1,"門"],"希伯來書":[13,"希"],"雅各書":[5,"雅"],"彼得前書":[5,"彼前"],"彼得後書":[3,"彼後"],"約翰一書":[5,"約一"],"約翰二書":[1,"約二"],"約翰三書":[1,"約三"],"猶大書":[1,"猶"],"啟示錄":[22,"啟"] }
+};
+const VERSES = ["「你的話是我腳前的燈，是我路上的光。」","「人活著不是單靠食物，乃是靠神口裡的一切話。」","「這律法書不可離開你的口，總要晝夜思想。」","「凡事都能作，在乎那加給我力量的。」"];
+const DOLLS = ["","","","","","🦁"];
+let currentTab = "舊約";
+let userProgress = JSON.parse(localStorage.getItem('bible_v6_data')) || {};
+let lastFinishDate = localStorage.getItem('bible_v6_finish_date') || null;
+const todayStr = () => new Date().toLocaleDateString('zh-TW', {year:'numeric', month:'2-digit', day:'2-digit'}).replace(/\//g, '-');
+const today = todayStr();
+// 自動重置偵測
+if (lastFinishDate && lastFinishDate !== today) {
+    resetAllData(false);
+    alert("新的一天開始了！紀錄已自動歸零，讓我們開始新的一遍讀經吧！");
+}
+function save() { localStorage.setItem('bible_v6_data', JSON.stringify(userProgress)); }
+function resetAllData(isManual) {
+    if (isManual && !confirm("確定要將所有進度歸零嗎？")) return;
+    localStorage.removeItem('bible_v6_data');
+    localStorage.removeItem('bible_v6_finish_date');
+    userProgress = {};
+    lastFinishDate = null;
+    renderBooks();
+}
+function deleteDayRecord(date) {
+    if (!confirm(`確定要清除 ${date} 的讀經紀錄嗎？之前的紀錄會保留。`)) return;
+    Object.keys(userProgress).forEach(book => {
+        Object.keys(userProgress[book]).forEach(ch => {
+            if (userProgress[book][ch] === date) delete userProgress[book][ch];
+        });
+        if (Object.keys(userProgress[book]).length === 0) delete userProgress[book];
+    });
+    save();
+    renderBooks();
+}
+function getWeekRange() {
+    const now = new Date();
+    const dayOfWeek = now.getDay(); // 0 是週日
+    const sun = new Date(now);
+    sun.setDate(now.getDate() - dayOfWeek);
+    const sat = new Date(sun);
+    sat.setDate(sun.getDate() + 6);
+    const fmt = (d) => d.toLocaleDateString('zh-TW', {year:'numeric', month:'2-digit', day:'2-digit'}).replace(/\//g, '-');
+    return { start: fmt(sun), end: fmt(sat) };
+}
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tab-OT').classList.toggle('active', tab === '舊約');
+  document.getElementById('tab-NT').classList.toggle('active', tab === '新約');
+  renderBooks();
+}
+function renderBooks() {
+  const list = document.getElementById('book-list');
+  list.innerHTML = '';
+  let totalAll = 0, readAll = 0, weekAll = 0, historyMap = {};
+  const week = getWeekRange();
+  ["舊約", "新約"].forEach(section => {
+    Object.entries(BIBLE_DATA[section]).forEach(([name, info]) => {
+      totalAll += info[0];
+      if(userProgress[name]) {
+        const readKeys = Object.keys(userProgress[name]);
+        readAll += readKeys.length;
+        readKeys.forEach(ch => {
+          const date = userProgress[name][ch];
+          if(date >= week.start && date <= week.end) weekAll++;
+          if(!historyMap[date]) historyMap[date] = [];
+          historyMap[date].push(`${info[1]}${ch}`);
+        });
+      }
+    });
+  });
+  Object.entries(BIBLE_DATA[currentTab]).forEach(([name, info]) => {
+    const readCount = userProgress[name] ? Object.keys(userProgress[name]).length : 0;
+    const div = document.createElement('div');
+    div.className = 'book';
+    div.innerHTML = `<b>${name}</b><span class="book-info">已讀 ${readCount} / 共 ${info[0]} 章</span>`;
+    div.onclick = () => openChapters(name, info[0]);
+    list.appendChild(div);
+  });
+  const percent = Math.round((readAll / totalAll) * 100) || 0;
+  document.getElementById('total-percent').innerText = `全本進度: ${percent}% (${readAll}/${totalAll} 章)`;
+  document.getElementById('week-count').innerText = `本週進度: ${weekAll} 章 (週日~週六)`;
+  document.getElementById('main-bar').style.width = percent + '%';
+  if (readAll >= 1189 && !lastFinishDate) { showGrandCelebration(); }
+  const hSection = document.getElementById('history-section');
+  hSection.innerHTML = '<div class="history-card"><h3> 讀經統計</h3></div>';
+  const card = hSection.querySelector('.history-card');
+  const sortedDates = Object.keys(historyMap).sort().reverse().slice(0, 5);
+  if(sortedDates.length === 0) { card.innerHTML += '<p style="color:#999; font-size:13px;">尚未有紀錄</p>'; } 
+  else {
+    sortedDates.forEach(date => {
+      const item = document.createElement('div');
+      item.className = 'history-item';
+      item.innerHTML = `
+        <span class="history-date">${date}</span>
+        <button class="delete-day-btn" onclick="deleteDayRecord('${date}')">️ 清除當天</button>
+        <span class="history-summary">✨ 共讀了 ${historyMap[date].length} 章</span>
+        <div class="history-content">${historyMap[date].join('、')}</div>
+      `;
+      card.appendChild(item);
+    });
+  }
+  const resetBtn = document.createElement('button');
+  resetBtn.className = 'manual-reset-btn';
+  resetBtn.innerText = '↺ 手動清空所有進度 (歸零)';
+  resetBtn.onclick = () => resetAllData(true);
+  card.appendChild(resetBtn);
+}
+function openChapters(name, total) {
+  window.scrollTo(0,0);
+  document.getElementById('main-view').style.display = 'none';
+  document.getElementById('chapter-view').style.display = 'block';
+  document.getElementById('current-book-name').innerText = name + ` (共 ${total} 章)`;
+  const grid = document.getElementById('chapter-grid');
+  grid.innerHTML = '';
+  for(let i=1; i<=total; i++) {
+    const c = document.createElement('div');
+    const isRead = userProgress[name] && userProgress[name][i];
+    c.className = 'chapter' + (isRead ? ' read' : '');
+    c.textContent = i;
+    c.onclick = () => {
+      userProgress[name] = userProgress[name] || {};
+      if(userProgress[name][i]) delete userProgress[name][i];
+      else {
+        userProgress[name][i] = today;
+        let dailyCount = 0;
+        Object.values(userProgress).forEach(b => Object.values(b).forEach(d => { if(d === today) dailyCount++; }));
+        if(dailyCount > 0 && dailyCount % 4 === 0) {
+          confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+          document.getElementById('celeb-verse').innerText = VERSES[Math.floor(Math.random()*VERSES.length)];
+          document.getElementById('celeb-modal').style.display = 'flex';
+        }
+      }
+      save(); openChapters(name, total);
+    };
+    grid.appendChild(c);
+  }
+}
+function showGrandCelebration() {
+    const modal = document.getElementById('grand-modal');
+    document.querySelector('.doll-img').innerText = DOLLS[Math.floor(Math.random()*DOLLS.length)] + "✨";
+    modal.style.display = 'flex';
+    confetti({ particleCount: 300, spread: 100, origin: { y: 0.5 }, colors: ['#ffd700', '#ffffff', '#ff8fa3'] });
+    localStorage.setItem('bible_v6_finish_date', today);
+    lastFinishDate = today;
+}
+function closeGrandModal() { document.getElementById('grand-modal').style.display = 'none'; renderBooks(); }
+function closeChapters() { document.getElementById('chapter-view').style.display = 'none'; document.getElementById('main-view').style.display = 'block'; renderBooks(); }
+function closeModal() { document.getElementById('celeb-modal').style.display = 'none'; }
+renderBooks();
+</script>
+</body>
+</html>
+
